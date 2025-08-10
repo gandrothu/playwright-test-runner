@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Playwright Test Runner</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      .form-check-label {
+        cursor: pointer;
+      }
+
+      #outputContainer {
+        height: 300px;
+        overflow-y: auto;
+        background-color: #f9f9f9;
+        border: 1px solid #ddd;
+        padding: 10px;
+      }
+
+      /* Custom styles for side-by-side labels and inputs */
+      .form-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .form-group label {
+        min-width: 150px; /* Adjust as needed */
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container mt-5">
+      <div class="d-flex justify-content-between align-items-center">
+        <h1 class="text-center flex-grow-1">Playwright Test Runner</h1>
+        <!-- Settings icon -->
+        <button
+          class="btn btn-link"
+          data-bs-toggle="modal"
+          data-bs-target="#settingsModal"
+          aria-label="Settings"
+        >
+          <img
+            src="https://img.icons8.com/ios-glyphs/30/000000/settings.png"
+            alt="Settings"
+          />
+        </button>
+      </div>
+
+      <div class="container mt-4">
+        <div class="row text-center">
+          <div class="col-md-4 mb-3">
+            <label for="testType" class="form-label">Test Type:</label>
+            <select class="form-select" id="testType" name="testType">
+              <option value="Sanity" selected>Sanity Testing</option>
+              <option value="Regression">Regression Testing</option>
+            </select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="browserType" class="form-label">Browser Type:</label>
+            <select class="form-select" id="browserType" name="browserType">
+              <option value="chromium" selected>Chromium</option>
+              <option value="firefox">Firefox</option>
+              <option value="webkit">Webkit</option>
+            </select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="runType" class="form-label">Run Type:</label>
+            <select class="form-select" id="runType" name="runType">
+              <option value="parallel" selected>Parallel</option>
+              <option value="serial">Serial</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5">
+        <h3>
+          <button
+            id="checkAllBtn"
+            class="btn"
+            style="padding: 0px; margin: 0px"
+          >
+            <input
+              type="checkbox"
+              name="selectAll"
+              id="selectAll"
+              class="form-check-input"
+              style="margin-left: 15px; margin-right: 10px"
+            /></button
+          >Select Tests to Run:
+        </h3>
+        <div class="mt-3" style="overflow: auto; height: 300px">
+          <ul class="list-group" id="testList"></ul>
+        </div>
+      </div>
+
+      <div class="mt-5">
+        <h3>Arrange Tests in Order:</h3>
+        <p>Drag and drop to rearrange the test order:</p>
+        <div class="mt-3" style="overflow: auto; max-height: 300px">
+          <ul id="sortable" class="list-group"></ul>
+        </div>
+        <div class="mt-3 d-flex justify-content-center">
+          <button id="runOrderedTestsBtn" class="btn btn-success mt-3" disabled>
+            Run Tests in Order
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal for Settings -->
+      <div
+        class="modal fade"
+        id="settingsModal"
+        tabindex="-1"
+        aria-labelledby="settingsModalLabel"
+        aria-hidden="true"
+      >
+        <div class="modal-dialog modal-lg">
+          <!-- Larger modal size -->
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="settingsModalLabel">Settings</h5>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              ></button>
+            </div>
+            <div class="modal-body">
+              <form id="settingsForm">
+                <div class="form-group mb-3">
+                  <label for="user_email" class="form-label">Your Email</label>
+                  <input
+                    type="email"
+                    class="form-control"
+                    id="user_email"
+                    placeholder="Enter your email"
+                    required
+                  />
+                </div>
+                <div class="form-group mb-3">
+                  <label for="environment" class="form-label"
+                    >Environment</label
+                  >
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="environment"
+                    value="https://eiigregtest.orionic.com"
+                  />
+                </div>
+                <div class="form-group mb-3">
+                  <label for="admin_username" class="form-label"
+                    >Admin Credentials</label
+                  >
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="admin_username"
+                    value="Automation_Enterprise_Admin"
+                  />
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="admin_password"
+                    value="Enterprise@123"
+                  />
+                </div>
+
+                <div class="form-group mb-3">
+                  <label for="steward_username" class="form-label"
+                    >Steward Credentials</label
+                  >
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="steward_username"
+                    value="Automation_Steward"
+                  />
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="steward_password"
+                    value="Steward@123"
+                  />
+                </div>
+
+                <div class="form-group mb-3">
+                  <label for="author_username" class="form-label"
+                    >Author Credentials</label
+                  >
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="author_username"
+                    value="Automation_Author"
+                  />
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="author_password"
+                    value="Author@123"
+                  />
+                </div>
+
+                <div class="form-group mb-3">
+                  <label for="user_username" class="form-label"
+                    >User Credentials</label
+                  >
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="user_username"
+                    value="Automation_User"
+                  />
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="user_password"
+                    value="User@123"
+                  />
+                </div>
+                <!-- Add more settings as needed -->
+              </form>
+            </div>
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary"
+                id="saveSettingsBtn"
+              >
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5">
+        <h3>Test Output:</h3>
+        <div id="outputContainer" class="mb-5"></div>
+      </div>
+    </div>
+    <div>
+      <p class="p-1 text-center" style="width: 100%; background-color: skyblue">
+        Designed & Developed by
+        <strong>Orion</strong> Team
+      </p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <script src="../static/app.js"></script>
+  </body>
+</html>
